@@ -24,7 +24,24 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Detect Pages base path
+        id: base
+        run: |
+          # If a custom domain is configured (CNAME has resolvable DNS or Pages
+          # API returns a cname), serve from root. Otherwise serve from the
+          # repo subpath the github.io URL uses.
+          CNAME=$(gh api "repos/${{ github.repository }}/pages" --jq '.cname // ""' 2>/dev/null || echo "")
+          if [ -n "$CNAME" ]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "Serving from custom domain: $CNAME (basePath empty)"
+          else
+            REPO_NAME="${GITHUB_REPOSITORY#*/}"
+            echo "path=/$REPO_NAME" >> "$GITHUB_OUTPUT"
+            echo "Serving from github.io subpath: /$REPO_NAME"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: NEXT_PUBLIC_BASE_PATH="${{ steps.base.outputs.path }}" npm run build
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

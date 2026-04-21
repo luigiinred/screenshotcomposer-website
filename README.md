@@ -46,7 +46,19 @@ npm run build        # writes static site to ./out
 GitHub Pages, via the workflow in `.github/workflows/deploy.yml`. Pushing to
 `main` triggers a build and publishes `./out` to the `gh-pages` branch.
 
-For a custom domain, edit `public/CNAME`.
+### Custom domain
+
+When DNS is ready:
+
+1. Create `public/CNAME` containing the bare domain (e.g. `screenshotcomposer.com`).
+2. Set the domain via the GitHub API:
+   ```bash
+   gh api -X PUT repos/luigiinred/screenshotcomposer-website/pages \
+     -f cname=screenshotcomposer.com
+   ```
+3. Push. The deploy workflow auto-detects the configured cname and rebuilds with an empty `basePath` so the site serves from `/` on the custom domain.
+
+Until then, the workflow builds with `basePath=/screenshotcomposer-website` so assets resolve under the github.io subpath.
 
 ## Updating skill content
 
