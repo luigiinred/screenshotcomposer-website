@@ -77,9 +77,3 @@ for s in create-screenshot-file template-author screenshot-format; do
   tar -czf "$SITE/skills/$s.tar.gz" -C "$SITE/skills" "$s"
 done
 ```
-
-## License
-
-Site copy and code: MIT.
-Skill content: same license as the upstream
-[ScreenShotComposer](https://github.com/luigiinred/ScreenShotComposer) repo.
